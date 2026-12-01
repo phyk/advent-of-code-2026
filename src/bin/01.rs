@@ -40,14 +40,14 @@ impl Ord for IDCounter {
 
 impl PartialOrd for IDCounter {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        other.count.partial_cmp(&self.count)
+        Some(self.cmp(other))
     }
 }
 
 fn split_input(input: &str) -> Vec<u64> {
     input
         .split("\n")
-        .filter(|x| x.len() > 0)
+        .filter(|x| !x.is_empty())
         .map(|x| x.parse().expect("Not a number in input"))
         .collect()
 }
@@ -68,7 +68,7 @@ pub fn part_one(input: &str) -> Option<u64> {
         };
     }
 
-    let leaders: Vec<IDCounter> = map.iter().map(|(_, x)| *x).sorted().collect();
+    let leaders: Vec<IDCounter> = map.values().copied().sorted().collect();
     leaders[..3].iter().map(|x| x.id).reduce(|asc, e| asc * e)
 }
 
@@ -88,7 +88,7 @@ pub fn part_two(input: &str) -> Option<u64> {
         };
     }
 
-    let leaders: Vec<IDCounter> = map.iter().map(|(_, x)| *x).sorted().collect();
+    let leaders: Vec<IDCounter> = map.values().copied().sorted().collect();
     leaders[leaders.len() - 3..]
         .iter()
         .map(|x| x.id)
