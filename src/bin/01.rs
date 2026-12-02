@@ -1,8 +1,8 @@
 use std::cmp::Ordering;
-use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
 use itertools::Itertools;
+use rustc_hash::FxHashMap;
 
 advent_of_code::solution!(1);
 
@@ -44,51 +44,34 @@ impl PartialOrd for IDCounter {
     }
 }
 
-fn split_input(input: &str) -> Vec<u64> {
-    input
-        .split("\n")
-        .filter(|x| !x.is_empty())
-        .map(|x| x.parse().expect("Not a number in input"))
-        .collect()
+fn parse_and_count(input: &str) -> Vec<IDCounter> {
+    let mut map = FxHashMap::<u64, IDCounter>::default();
+
+    for id_str in input.split_terminator("\n") {
+        let id = id_str.parse().expect("Not a number");
+        match map.get_mut(&id) {
+            Some(x) => {
+                x.increase();
+            }
+            None => {
+                let entry = IDCounter { id, count: 1 };
+                map.insert(id, entry);
+            }
+        };
+    }
+
+    map.values().copied().sorted().collect()
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let input_lines = split_input(input);
-    let mut map = HashMap::<u64, IDCounter>::new();
-
-    for id in input_lines.into_iter() {
-        match map.get_mut(&id) {
-            Some(x) => {
-                x.increase();
-            }
-            None => {
-                let entry = IDCounter { id, count: 1 };
-                map.insert(id, entry);
-            }
-        };
-    }
-
-    let leaders: Vec<IDCounter> = map.values().copied().sorted().collect();
-    leaders[..3].iter().map(|x| x.id).reduce(|asc, e| asc * e)
+    parse_and_count(input)[..3]
+        .iter()
+        .map(|x| x.id)
+        .reduce(|asc, e| asc * e)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let input_lines = split_input(input);
-    let mut map = HashMap::<u64, IDCounter>::new();
-
-    for id in input_lines.into_iter() {
-        match map.get_mut(&id) {
-            Some(x) => {
-                x.increase();
-            }
-            None => {
-                let entry = IDCounter { id, count: 1 };
-                map.insert(id, entry);
-            }
-        };
-    }
-
-    let leaders: Vec<IDCounter> = map.values().copied().sorted().collect();
+    let leaders = parse_and_count(input);
     leaders[leaders.len() - 3..]
         .iter()
         .map(|x| x.id)
