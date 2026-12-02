@@ -78,8 +78,7 @@ pub fn part_one(input: &str) -> Option<u64> {
 pub fn part_two(input: &str) -> Option<u64> {
     let sorted: Vec<Color> = input[..input.len() - 1]
         .chars()
-        .into_iter()
-        .map(|x| Color::new(x))
+        .map(Color::new)
         .sorted_by(|a, b| Ord::cmp(&a.ordering_value(), &b.ordering_value()))
         .rev()
         .collect();
